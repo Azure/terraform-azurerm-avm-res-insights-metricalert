@@ -100,23 +100,24 @@ locals {
       webHookProperties = v.webhook_properties
     }
   ]
-  # Merging each optional property in only when the consumer sets it keeps the
-  # request body free of properties that an older API version pinned through
-  # `var.resource_types` may not define.
+  # AzAPI plans no change when properties only disappear from the body, so unset optional properties are
+  # sent as null and unset actions as an empty list. That removes the old values from Azure.
+  # `actionProperties` is merged in only when set, because older API versions that can be chosen through
+  # `var.resource_types` do not define it.
   metric_alert_properties = merge(
     {
-      autoMitigate        = var.auto_mitigate
-      criteria            = local.criteria
-      enabled             = var.enabled
-      evaluationFrequency = var.evaluation_frequency
-      scopes              = tolist(var.scopes)
-      severity            = var.severity
-      windowSize          = var.window_size
+      actions              = local.metric_alert_actions
+      autoMitigate         = var.auto_mitigate
+      criteria             = local.criteria
+      description          = var.description
+      enabled              = var.enabled
+      evaluationFrequency  = var.evaluation_frequency
+      scopes               = tolist(var.scopes)
+      severity             = var.severity
+      targetResourceRegion = var.target_resource_region
+      targetResourceType   = var.target_resource_type
+      windowSize           = var.window_size
     },
     merge([for v in(var.action_properties == null ? [] : [var.action_properties]) : { actionProperties = v }]...),
-    merge([for v in(length(var.actions) == 0 ? [] : [local.metric_alert_actions]) : { actions = v }]...),
-    merge([for v in(var.description == null ? [] : [var.description]) : { description = v }]...),
-    merge([for v in(var.target_resource_region == null ? [] : [var.target_resource_region]) : { targetResourceRegion = v }]...),
-    merge([for v in(var.target_resource_type == null ? [] : [var.target_resource_type]) : { targetResourceType = v }]...),
   )
 }
