@@ -189,3 +189,21 @@ run "resource_types_override" {
     random = random
   }
 }
+
+# AzAPI plans no change when properties only disappear from the body, so an action, a description or a
+# target that is no longer set has to be sent as empty. Otherwise it stays in Azure.
+run "unset_optional_properties_are_sent_as_empty" {
+  command = plan
+
+  assert {
+    condition     = try(length(azapi_resource.this.body.properties.actions), -1) == 0
+    error_message = "`actions` must be sent as an empty list when no action is configured."
+  }
+  assert {
+    condition = alltrue([
+      for property in ["description", "targetResourceRegion", "targetResourceType"] :
+      contains(keys(azapi_resource.this.body.properties), property)
+    ])
+    error_message = "Unset optional properties must be sent as null, not left out."
+  }
+}
