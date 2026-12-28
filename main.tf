@@ -1,6 +1,6 @@
 module "avm_interfaces" {
   source  = "Azure/avm-utl-interfaces/azure"
-  version = "0.10.1"
+  version = "0.10.2"
 
   enable_telemetry = var.enable_telemetry
   location         = var.location
